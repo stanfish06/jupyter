@@ -1,0 +1,22 @@
+{
+    // Theme
+    // @jupyterlab/apputils-extension:themes
+    // Theme manager settings.
+    // *************************************
+
+    // Adaptive Theme
+    // Synchronize visual styling theme with system settings
+    "adaptive-theme": false,
+
+    // Selected Theme
+    // Application-level visual styling theme. Ignored when Adaptive Theme is enabled.
+    "theme": "JupyterLab Dark",
+    "overrides": {
+        "code-font-family": "'Fira Code', 'JetBrains Mono', Menlo, Monaco, monospace",
+        "code-font-size": "20px",
+        "content-font-family": "'Fira Code', 'JetBrains Mono', Menlo, Monaco, monospace",
+        "content-font-size1": "20px",
+        "ui-font-family": "'Fira Code', 'JetBrains Mono', Menlo, Monaco, monospace",
+        "ui-font-size1": "20px"
+    },
+}

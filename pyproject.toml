@@ -1,0 +1,12 @@
+[project]
+name = "jupyter"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "jupyterlab>=4.4.9",
+    "jupyterlab-git>=0.51.2",
+    "jupyterlab-vim>=4.1.4",
+    "pip>=25.2",
+]

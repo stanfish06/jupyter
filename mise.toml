@@ -1,0 +1,39 @@
+[tools]
+uv = "latest"
+
+[settings]
+python.uv_venv_auto = true
+
+[env]
+JUPYTERLAB_DIR = './jupyter-application'
+JUPYTERLAB_SETTINGS_DIR = './jupyter-user-settings'
+JUPYTERLAB_WORKSPACES_DIR = './jupyter-workspaces'
+JUPYTER_CONFIG_DIR = '.'
+JUPYTER_CONFIG_PATH = './jupyter-workspaces:./jupyter-user-settings'
+
+[tasks.start]
+run = "jupyter lab --no-browser"
+
+[tasks.debug]
+run = "jupyter lab --no-browser --debug"
+
+[tasks.check]
+run = [
+    "jupyter lab path",
+    "jupyter --paths"
+]
+
+[tasks.sync]
+run = "uv sync"
+
+[tasks.build]
+run = "jupyter lab build"
+
+[tasks.config]
+run = "jupyter lab --generate-config"
+
+[tasks.rice]
+run = [
+    "mkdir -p ./jupyter-user-settings/@jupyterlab",
+    "cp -r ./custom-configs/* ./jupyter-user-settings/@jupyterlab"
+]
