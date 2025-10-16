@@ -5,8 +5,13 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "jupyter-resource-usage>=1.2.0",
     "jupyterlab>=4.4.9",
     "jupyterlab-git>=0.51.2",
+    "jupyterlab-lsp>=5.2.0",
+    "jupyterlab-night>=0.5.2",
     "jupyterlab-vim>=4.1.4",
+    "lckr-jupyterlab-variableinspector>=3.2.4",
     "pip>=25.2",
+    "python-lsp-server[all]>=1.13.1",
 ]

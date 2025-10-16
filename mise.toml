@@ -12,25 +12,25 @@ JUPYTER_CONFIG_DIR = '.'
 JUPYTER_CONFIG_PATH = './jupyter-workspaces:./jupyter-user-settings'
 
 [tasks.start]
-run = "jupyter lab --no-browser"
+run = "uv run jupyter lab --no-browser"
 
 [tasks.debug]
-run = "jupyter lab --no-browser --debug"
+run = "uv run jupyter lab --no-browser --debug"
 
 [tasks.check]
 run = [
-    "jupyter lab path",
-    "jupyter --paths"
+    "uv run jupyter lab path",
+    "uv run jupyter --paths"
 ]
 
 [tasks.sync]
 run = "uv sync"
 
 [tasks.build]
-run = "jupyter lab build"
+run = "uv run jupyter lab build"
 
 [tasks.config]
-run = "jupyter lab --generate-config"
+run = "uv run jupyter lab --generate-config"
 
 [tasks.rice]
 run = [

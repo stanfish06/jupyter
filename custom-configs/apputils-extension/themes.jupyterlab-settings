@@ -10,7 +10,8 @@
 
     // Selected Theme
     // Application-level visual styling theme. Ignored when Adaptive Theme is enabled.
-    "theme": "JupyterLab Dark",
+    // github dark
+    "theme": "JupyterLab Night",
     "overrides": {
         "code-font-family": "'Fira Code', 'JetBrains Mono', Menlo, Monaco, monospace",
         "code-font-size": "20px",
