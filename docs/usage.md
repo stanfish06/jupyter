@@ -44,16 +44,18 @@ Firefox and Chromium both use the Ctrl/Cmd shortcuts below, so jlab hands them b
 
 | Was | Now | Command |
 | --- | --- | --- |
-| `Ctrl+B` | `Alt+B` | Toggle left sidebar; jump to definition; bold in markdown |
-| `Ctrl+D` | `Alt+Shift+K` | Delete line (`Ctrl+Shift+K` moved too) |
+| `Ctrl+B` | `Alt+/` | Toggle left sidebar |
+| `Ctrl+B` | `Alt+B` | Jump to definition or toggle bold in Markdown |
+| `Ctrl+D` | `Alt+Shift+K` | Delete line in the text editor |
 | `Ctrl+D` | `Alt+Shift+D` | Duplicate file in the file browser |
-| `Ctrl+P` | `Alt+Shift+P` | Print |
+| `Ctrl+P` | File menu | Print |
+| `Ctrl+Shift+P` | `Alt+P` | Quick Open files under the server root |
 | `Ctrl+Shift+B` | `Alt+Shift+R` | Running sessions panel |
-| `Ctrl+Shift+C` | `Alt+P` | Command palette |
+| `Ctrl+Shift+C` | `Alt+Shift+P` | Command palette |
 | `Ctrl+Shift+D` | `Alt+Shift+D` | Select next occurrence; toggle simple mode |
 | `Ctrl+Shift+E` | `Alt+Shift+E` | Debugger panel |
 | `Ctrl+Shift+H` | `Alt+Shift+H` | Show keyboard shortcuts |
-| `Ctrl+Shift+K` | `Alt+Shift+K` | Delete line; table of contents; vim: extend selection up |
+| `Ctrl+Shift+K` | `Alt+Shift+K` | Extend cell selection up in Vim Normal mode, delete line in text editors, show table of contents outside editors |
 | `Ctrl+Shift+J` | `Alt+Shift+J` | Vim: extend selection down |
 | `Ctrl+Shift+M` | `Alt+Shift+M` | Merge cell below; R pipe `%>%` |
 | `Ctrl+Shift+S` | `Alt+Shift+S` | Save as |
@@ -62,6 +64,8 @@ Firefox and Chromium both use the Ctrl/Cmd shortcuts below, so jlab hands them b
 | `Ctrl + G`/`Shift + Tab` | `Ctrl + G`/`Shift + Tab` | lsp hover |
 
 Unchanged: `Ctrl+S` (formats, then saves), `Ctrl+F`/`Ctrl+G` (search in the notebook), the vim keys `Ctrl+1/2/3` and `Ctrl+J/K`, and `Ctrl+W`, which the browser always keeps.
+
+In Vim Normal mode, JupyterLab handles matching Alt shortcuts first. Plain `/` still opens Vim search.
 
 The keymap lives in jlab's defaults (`overrides.d/jlab.json5`). Shortcuts you set in Settings > Keyboard Shortcuts override it.
 
@@ -74,7 +78,7 @@ The keymap lives in jlab's defaults (`overrides.d/jlab.json5`). Shortcuts you se
 | `~/.local/state/jlab/workspaces/<hash>/` | Open tabs and layout, one folder per project |
 | `~/.local/state/jlab/kernels/<hash>/` | Generated project kernelspec |
 
-The theme file is copied into `user-settings/` on first run and never overwritten, because JupyterLab only applies font overrides from user settings. Delete it to get the current default back. jlab does not read `~/.jupyter`.
+The default theme is **Emacs Dark Default**. Choose another under **Settings → Theme**. On first launch, jlab copies the theme and fonts into `user-settings/`. If the existing file exactly matches the previous Night preset, jlab saves `themes.night-v1.bak` alongside it and upgrades it once. Customized settings stay unchanged. jlab does not read `~/.jupyter`.
 
 ## Limitations
 

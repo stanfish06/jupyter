@@ -691,6 +691,7 @@ dependencies = [
     { name = "jupyterlab-git" },
     { name = "jupyterlab-lsp" },
     { name = "jupyterlab-night" },
+    { name = "jupyterlab-quickopen" },
     { name = "jupyterlab-vim" },
     { name = "lckr-jupyterlab-variableinspector" },
 ]
@@ -711,6 +712,7 @@ requires-dist = [
     { name = "jupyterlab-git", specifier = ">=0.55.0" },
     { name = "jupyterlab-lsp", specifier = ">=5.3.0" },
     { name = "jupyterlab-night", specifier = ">=0.5.2" },
+    { name = "jupyterlab-quickopen", specifier = ">=2.3.0" },
     { name = "jupyterlab-vim", specifier = "==4.1.4" },
     { name = "lckr-jupyterlab-variableinspector", specifier = ">=3.2.4" },
 ]
@@ -1009,6 +1011,19 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/90/51/9187be60d989df97f5f0aba133fa54e7300f17616e065d1ada7d7646b6d6/jupyterlab_pygments-0.3.0.tar.gz", hash = "sha256:721aca4d9029252b11cfa9d185e5b5af4d54772bb8072f9b7036f4170054d35d", size = 512900, upload-time = "2023-11-23T09:26:37.44Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b1/dd/ead9d8ea85bf202d90cc513b533f9c363121c7792674f78e0d8a854b63b4/jupyterlab_pygments-0.3.0-py3-none-any.whl", hash = "sha256:841a89020971da1d8693f1a99997aefc5dc424bb1b251fd6322462a1b8842780", size = 15884, upload-time = "2023-11-23T09:26:34.325Z" },
+]
+
+[[package]]
+name = "jupyterlab-quickopen"
+version = "2.3.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "jupyter-server" },
+    { name = "pathspec" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ac/9f/9b8aabd6eaa4be5ca96b7e67c1159fbd88d2956f6806b63c308e17d9a724/jupyterlab_quickopen-2.3.0.tar.gz", hash = "sha256:116440b5546ec62e9f1e91320f79ce4febb812347f2f09ef140cd1081f526163", size = 220448, upload-time = "2026-05-13T09:21:43.311Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/71/ae/3c46edda05fd723c37ce03b92801393ab2c83b6dbdce6ed6ee149862109e/jupyterlab_quickopen-2.3.0-py3-none-any.whl", hash = "sha256:831cb708b7da426a184bcd52d43e0d25459994370ee23c7e6c94000604a70cec", size = 30362, upload-time = "2026-05-13T09:21:41.617Z" },
 ]
 
 [[package]]
@@ -1353,6 +1368,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/ff/1d/073adceefd3968825e8523143076c24a21046414d0079b830ae5474eb7cb/parso-0.8.8.tar.gz", hash = "sha256:8cc31cc3fce25a75343bfa1bbb4037700fb9f695a6c4c3032b3cc4a53d1b996c", size = 402136, upload-time = "2026-12-08T21:38:25.844Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/3f/fc/0a927d03596f10033d4c46170e06428475e2c805dcd374c1ddb605c561cf/parso-0.8.8-py2.py3-none-any.whl", hash = "sha256:240c5454e1bd2bcde472260640c1bd2ca64ca208f9e774296275fe9ee231b98c", size = 107240, upload-time = "2026-12-08T21:38:22.913Z" },
+]
+
+[[package]]
+name = "pathspec"
+version = "1.1.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/5a/82/42f767fc1c1143d6fd36efb827202a2d997a375e160a71eb2888a925aac1/pathspec-1.1.1.tar.gz", hash = "sha256:17db5ecd524104a120e173814c90367a96a98d07c45b2e10c2f3919fff91bf5a", size = 135180, upload-time = "2026-04-27T01:46:08.907Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f1/d9/7fb5aa316bc299258e68c73ba3bddbc499654a07f151cba08f6153988714/pathspec-1.1.1-py3-none-any.whl", hash = "sha256:a00ce642f577bf7f473932318056212bc4f8bfdf53128c78bbd5af0b9b20b189", size = 57328, upload-time = "2026-04-27T01:46:07.06Z" },
 ]
 
 [[package]]

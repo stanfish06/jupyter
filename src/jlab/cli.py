@@ -22,7 +22,7 @@ from jlab.vim import prepare_vim
 PROJECT_KERNEL = "jlab-project"
 APP = "jlab"
 PACKAGED_CONFIG_DIR = Path(__file__).parent / "config"
-# Theme font overrides only apply from user settings, not defaults; copied if missing
+# Theme font overrides only apply from user settings.
 SEED_SETTINGS_DIR = Path(__file__).parent / "user-settings"
 
 
@@ -89,7 +89,14 @@ def write_kernelspec(data_dir: Path, argv: list[str], project: Project) -> None:
 def seed_user_settings(settings_dir: Path) -> None:
     for seed in SEED_SETTINGS_DIR.rglob("*.jupyterlab-settings"):
         target = settings_dir / seed.relative_to(SEED_SETTINGS_DIR)
-        if not target.exists():
+        if target.exists() and seed.name == "themes.jupyterlab-settings":
+            # Upgrade only the unchanged Night preset. A later choice of Night must stick.
+            backup = target.with_suffix(".night-v1.bak")
+            previous = seed.read_text().replace('"Emacs Dark Default"', '"JupyterLab Night"')
+            if not backup.exists() and target.read_text() == previous:
+                shutil.copyfile(target, backup)
+                shutil.copyfile(seed, target)
+        elif not target.exists():
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(seed, target)
 

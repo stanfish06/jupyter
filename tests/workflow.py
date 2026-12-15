@@ -46,6 +46,145 @@ def write_notebook(first):
     (FILES / "demo.ipynb").write_text(json.dumps(data))
 
 
+def check_shortcuts(mode):
+    for keys, panel in (("Alt+Shift+p", "command-palette"), ("Alt+p", "jupyterlab-quickopen")):
+        wait(f'nb.content.mode==="{mode}"')
+        if mode == "edit":
+            wait('document.activeElement.matches(".cm-vimMode .cm-content")')
+        browser("press", keys)
+        wait(f'document.activeElement.matches("#{panel} input")', 5)
+        if panel == "jupyterlab-quickopen":
+            browser("keyboard", "type", "sample")
+            wait('document.getElementById("jupyterlab-quickopen").innerText.includes("sample.py")')
+        browser("screenshot", str(ROOT / f"{panel}-{mode}.png"))
+        browser("press", "Escape")
+        expected = ".cm-vimMode .cm-content" if mode == "edit" else ".jp-Cell"
+        wait(f'document.activeElement.matches("{expected}")', 5)
+
+
+def check_normal_shortcuts(editor):
+    notebook = editor == "notebook"
+    focus = "nb.content.activeCell.editor" if notebook else "file.content.editor"
+    evaluate(f"{focus}.focus()")
+    normal = 'document.activeElement.matches(".cm-vimMode .cm-content")'
+    wait(normal)
+    browser("press", "/")
+    wait('document.activeElement.matches(".cm-editor input")', 5)
+    browser("press", "Escape")
+    wait(normal)
+    for collapsed in ("true", "false"):
+        browser("press", "Alt+/")
+        wait(f"jupyterapp.shell.leftCollapsed === {collapsed}", 5)
+        time.sleep(0.3)
+        browser("screenshot", str(ROOT / f"{editor}-collapsed-{collapsed}.png"))
+    evaluate(f"{focus}.focus()")
+    wait(normal)
+
+    # Exercise real key resolution without deleting lines or shutting down the kernel.
+    shortcuts = {
+        "Alt+b": "lsp:jump-to-definition",
+        "Alt+Shift+r": "running:show-panel",
+        "Alt+Shift+d": "codemirror:select-next-occurrence",
+        "Alt+Shift+e": "debugger:show-panel",
+        "Alt+Shift+h": "apputils:display-shortcuts",
+        "Alt+Shift+s": "docmanager:save-as",
+        "Alt+Shift+x": "extensionmanager:show-panel",
+        "Alt+Shift+q": "filemenu:close-and-cleanup",
+        "Alt+Shift+f": "jupyter-ruff:format-cell" if notebook else "jupyter-ruff:format-editor",
+        "Alt+Shift+k": "notebook:extend-marked-cells-above"
+        if notebook
+        else "codemirror:delete-line",
+        "Control+g": "tooltip:launch-notebook" if notebook else "tooltip:launch-file",
+    }
+    if notebook:
+        shortcuts["Alt+Shift+j"] = "notebook:extend-marked-cells-below"
+        shortcuts["Alt+Shift+a"] = "jupyter-ruff:format-all-cells"
+        shortcuts["Alt+Enter"] = "notebook:run-cell-and-insert-below"
+    evaluate("""window.calls=[];
+        window.originalExecute=jupyterapp.commands.execute;
+        jupyterapp.commands.execute=function(id,args){
+            calls.push([id,this.isEnabled(id,args)]);
+            return Promise.resolve();
+        };void 0""")
+    try:
+        for keys, command in shortcuts.items():
+            browser("press", keys)
+            actual = json.loads(evaluate("calls.splice(0)"))
+            assert actual == [[command, True]], (editor, keys, actual)
+    finally:
+        evaluate("jupyterapp.commands.execute=originalExecute;void 0")
+    print(f"{editor} sidebar, Vim search and {len(shortcuts)} shortcut routes passed", flush=True)
+
+
+def check_undo(name, already_dirty=False):
+    evaluate("""window.docModel=jupyterapp.shell.currentWidget.context.model;
+      window.savedText=docModel.toString();
+      window.hasDot=()=>!!document.querySelector(".lm-TabBar-tab.lm-mod-current.jp-mod-dirty");
+      void 0""")
+    wait("document.activeElement.matches('.cm-vimMode .cm-content')")
+    for key in ("A", "9", "Escape"):
+        browser("press", key)
+    wait("docModel.toString()!==savedText && docModel.dirty && hasDot()")
+    browser("screenshot", str(ROOT / f"{name}-edited.png"))
+    for key in ("u", "Control+r", "u"):
+        browser("press", key)
+        if key == "Control+r":
+            wait("docModel.toString()!==savedText && docModel.dirty && hasDot()", 5)
+        else:
+            wait("docModel.toString()===savedText", 5)
+            if already_dirty:
+                wait("docModel.dirty && hasDot()", 5)
+            else:
+                wait("!docModel.dirty && !hasDot()", 5)
+    browser("screenshot", str(ROOT / f"{name}-undo.png"))
+    print(f"{name} undo and redo passed", flush=True)
+
+
+def check_block_cursor():
+    wait(
+        """(() => {
+      const block = document.querySelector(".cm-focused .cm-fat-cursor");
+      if (!block) return false;
+      const { width, height } = block.getBoundingClientRect();
+      const style = getComputedStyle(block);
+      const line = parseFloat(style.lineHeight);
+      const row = document.querySelector(".cm-focused .cm-line");
+      const expected = parseFloat(getComputedStyle(row).fontSize) * 1.05;
+      return Math.abs(row.getBoundingClientRect().height - expected) < 1
+        && width > 0 && Math.abs(height / width - 1.5) < 0.05
+        && Math.abs(2 * parseFloat(style.marginTop) + height - line) < 1;
+    })()""",
+        5,
+    )
+
+
+def check_theme():
+    evaluate('void openFile("theme.py")')
+    wait('jupyterapp.shell.currentWidget.context.path==="theme.py"')
+    wait('document.querySelector(".jp-FileEditor .dark-function")')
+    evaluate("jupyterapp.shell.currentWidget.content.editor.focus()")
+    wait('document.querySelector(".cm-focused .cm-fat-cursor")')
+    evaluate("""window.syntaxColor = text => getComputedStyle(
+      [...jupyterapp.shell.currentWidget.node.querySelectorAll(".cm-line span")]
+        .find(el => el.textContent===text)).color;void 0""")
+    for token, color in {
+        "def": "rgb(255, 242, 68)",
+        "greet": "rgb(160, 217, 255)",
+        '"hello"': "rgb(102, 235, 102)",
+        "# Greeting": "rgb(102, 102, 102)",
+        "True": "rgb(216, 124, 136)",
+    }.items():
+        assert json.loads(evaluate(f"syntaxColor({json.dumps(token)})")) == color, token
+    wait("""getComputedStyle(document.querySelector(".cm-focused .cm-fat-cursor"))
+        .backgroundColor==="rgb(239, 239, 0)" """)
+    check_block_cursor()
+    browser("screenshot", str(ROOT / "theme.png"))
+    for name in ("JupyterLab Night", "Emacs Dark Default"):
+        evaluate(f'void jupyterapp.commands.execute("apputils:change-theme",{{theme:"{name}"}})')
+        wait(f'document.body.dataset.jpThemeName==="{name}"')
+    print("Emacs theme, Vim cursor and theme switching passed", flush=True)
+
+
 def test_browser(url):
     browser("open", url.replace("/lab?", "/lab/tree/demo.ipynb?"))
     wait('window.jupyterapp && document.querySelector(".jp-Notebook .jlab-changed")', 40)
@@ -55,6 +194,12 @@ def test_browser(url):
       new PerformanceObserver(list=>slow.push(...list.getEntries().map(e=>e.duration)))
         .observe({type:"longtask"});void 0""")
     wait("nb.context.sessionContext.session?.kernel?.status==='idle'")
+    wait('document.body.dataset.jpThemeName==="Emacs Dark Default"')
+    check_shortcuts("command")
+    browser("press", "Enter")
+    check_shortcuts("edit")
+    check_normal_shortcuts("notebook")
+    print("Quick Open and palette passed in command and Vim Normal modes", flush=True)
     for key in ("Escape", "j", "Enter", "j", "j", "j", "k", "k", "k"):
         browser("press", key)
         if key in ("j", "k") and evaluate("nb.content.activeCellIndex") != "1":
@@ -67,6 +212,14 @@ def test_browser(url):
     evaluate("void nb.context.save()")
     wait("!nb.context.model.dirty")
     time.sleep(0.6)
+    browser("press", "Enter")
+    browser("press", "0")
+    browser("press", "l")
+    wait('document.querySelector(".cm-focused .cm-fat-cursor")?.textContent === " "', 5)
+    check_block_cursor()
+    browser("screenshot", str(ROOT / "cursor-space.png"))
+    check_undo("notebook")
+    browser("press", "Escape")
     evaluate("""window.kernel=nb.context.sessionContext.session.kernel;
         void kernel.requestExecute({code:"import time; time.sleep(5)",silent:true})""")
     wait('kernel.status==="busy"')
@@ -79,6 +232,8 @@ def test_browser(url):
     assert evaluate("nb.context.sessionContext.session.kernel===kernel") == "true"
     evaluate('nb.content.widgets[1].model.sharedModel.setSource("unsaved = 99")')
     wait("nb.context.model.dirty")
+    evaluate("nb.content.activeCell.editor.focus()")
+    check_undo("other-cell-dirty", already_dirty=True)
     write_notebook("x = 43")
     time.sleep(2.5)
     assert evaluate("nb.content.widgets[1].model.sharedModel.getSource()") == '"unsaved = 99"'
@@ -89,7 +244,14 @@ def test_browser(url):
     (FILES / "notes.md").write_text("# Updated Markdown")
     wait('document.querySelector(".jp-MarkdownViewer h1").textContent.includes("Updated")')
     browser("screenshot", str(ROOT / "preview.png"))
-    evaluate('void openFile("src/sample.py")')
+    browser("press", "Alt+p")
+    wait('document.activeElement.matches("#jupyterlab-quickopen input")')
+    browser("keyboard", "type", "sample")
+    wait(
+        'document.querySelector("#jupyterlab-quickopen .lm-mod-active")'
+        '?.innerText.includes("sample.py")'
+    )
+    browser("press", "Enter")
     wait('document.querySelector(".jp-FileEditor .jlab-changed")')
     evaluate("window.file=jupyterapp.shell.currentWidget;void 0")
     sample = FILES / "src/sample.py"
@@ -98,6 +260,9 @@ def test_browser(url):
     for kind in ("added", "deleted", "changed"):
         wait(f'document.querySelector(".jp-FileEditor .jlab-{kind}")')
     browser("screenshot", str(ROOT / "gutter.png"))
+    evaluate("file.content.editor.focus()")
+    check_normal_shortcuts("file")
+    check_undo("file")
     # Hold a real disk response until after a keystroke.
     evaluate("""const drive=jupyterapp.serviceManager.contents;
         const get=drive.get.bind(drive);
@@ -132,6 +297,7 @@ def test_browser(url):
     wait('document.querySelector(".jp-git-diff-root")')
     time.sleep(1)
     browser("screenshot", str(ROOT / "diff.png"))
+    check_theme()
     print("Longest observed browser task (ms)", evaluate("Math.max(0,...slow)"))
     assert float(evaluate("Math.max(0,...slow)")) < 500
 
@@ -141,6 +307,10 @@ def main():
     (FILES / "src").mkdir(parents=True)
     write_notebook("x = 1")
     (FILES / "notes.md").write_text("# Preview")
+    (FILES / "theme.py").write_text(
+        "def greet(name, enabled=True):\n    # Greeting\n    if enabled:\n"
+        '        print("hello", name, 42)\n    return name.upper()\n'
+    )
     sample = FILES / "src/sample.py"
     sample.write_text("a = 10\nb = 21\nold = 15\nc = 30\nd = 40\n")
     for args in (["init", "-q"], ["add", "."], ["commit", "-qm", "Create browser test fixture"]):

@@ -10,7 +10,7 @@
 
     // Selected Theme
     // Application-level visual styling theme. Ignored when Adaptive Theme is enabled.
-    "theme": "JupyterLab Night",
+    "theme": "Emacs Dark Default",
     "overrides": {
         "code-font-family": "'BerkeleyMono Nerd Font', 'JetBrains Mono', Menlo, Monaco, monospace",
         "code-font-size": "20px",

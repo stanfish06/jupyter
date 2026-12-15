@@ -1,3 +1,4 @@
+import { theme } from "./theme";
 import type { JupyterFrontEnd, JupyterFrontEndPlugin } from "@jupyterlab/application";
 import type { CodeMirrorEditor } from "@jupyterlab/codemirror";
 import type { DocumentRegistry } from "@jupyterlab/docregistry";
@@ -37,6 +38,61 @@ async function head(app: JupyterFrontEnd, path: string, notebook: boolean): Prom
     cells.set(id ?? "#" + i, Array.isArray(source) ? source.join("") : source),
   );
   return { cells };
+}
+
+// Notebook cells can have independent undo managers on the same Yjs document.
+type HistoryTransaction = { origin?: { undoing?: boolean; redoing?: boolean } | null };
+type HistoryDocument = {
+  on(event: "afterTransaction", callback: (transaction: HistoryTransaction) => void): void;
+  off(event: "afterTransaction", callback: (transaction: HistoryTransaction) => void): void;
+};
+
+function trackSavedState(ctx: Context) {
+  const model = ctx.model;
+  const shared = model.sharedModel as typeof model.sharedModel & {
+    ydoc?: HistoryDocument;
+    undoManager?: { stopCapturing(): void };
+  };
+  const doc = shared.ydoc;
+  if (!doc || model.collaborative) return;
+
+  // Include outputs, metadata and other cells. Git HEAD can differ from the saved file.
+  function snapshot() {
+    const source = shared.getSource();
+    return typeof source === "string" ? source : JSON.stringify(source);
+  }
+  let saved: string | undefined;
+  let saving = false;
+  function remember() {
+    if (ctx.isDisposed || model.dirty || saving) return;
+    saved = snapshot();
+    // Keep the first keystroke after an external reload in a separate undo group.
+    shared.undoManager?.stopCapturing();
+  }
+  void ctx.ready.then(remember);
+  ctx.fileChanged.connect(remember);
+  model.stateChanged.connect((_, change) => {
+    if (change.name === "dirty" && change.newValue === false && !saving) remember();
+  });
+  ctx.saveState.connect((_, state) => {
+    saving = state === "started";
+    // A concurrent edit can leave the model ahead of the completed save.
+    if (state === "completed") {
+      saved = undefined;
+      remember();
+    }
+  });
+
+  function checkHistory({ origin }: HistoryTransaction) {
+    if (!origin?.undoing && !origin?.redoing) return;
+    // Wait until Lab has applied the transaction and marked the document dirty.
+    queueMicrotask(() => {
+      if (ctx.isDisposed || saving || saved === undefined || !model.dirty) return;
+      if (snapshot() === saved) model.dirty = false;
+    });
+  }
+  doc.on("afterTransaction", checkHistory);
+  ctx.disposed.connect(() => doc.off("afterTransaction", checkHistory));
 }
 
 function idle(ctx: Context) {
@@ -117,6 +173,60 @@ const plugin: JupyterFrontEndPlugin<void> = {
   id: "jlab-changes:plugin",
   autoStart: true,
   activate(app) {
+    const tracked = new WeakSet<Context>();
+    for (const factory of ["Notebook", "Editor", "Markdown Preview"]) {
+      app.docRegistry.addWidgetExtension(factory, {
+        createNew(_, ctx) {
+          if (tracked.has(ctx)) return;
+          tracked.add(ctx);
+          trackSavedState(ctx);
+        },
+      });
+    }
+
+    let origin: WeakRef<HTMLElement> | undefined;
+    window.addEventListener(
+      "keydown",
+      (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLElement) || event.isComposing || event.defaultPrevented) return;
+
+        if (target.closest("#command-palette, #jupyterlab-quickopen")) {
+          const previous = origin?.deref();
+          if (event.key === "Enter" || event.key === "Escape") origin = undefined;
+          if (event.key === "Escape" && previous) {
+            // Lab may focus the cell container while the popup is closing.
+            target.addEventListener(
+              "focusout",
+              () =>
+                requestAnimationFrame(() => {
+                  if (
+                    previous.isConnected &&
+                    (document.activeElement === document.body ||
+                      document.activeElement === previous.closest(".jp-Cell"))
+                  ) {
+                    previous.focus({ preventScroll: true });
+                  }
+                }),
+              { once: true },
+            );
+          }
+          return;
+        }
+        if (!event.altKey || event.ctrlKey || event.metaKey || event.getModifierState("AltGraph"))
+          return;
+        if (event.key === "Alt" || event.key === "Shift") return;
+        origin =
+          event.code === "KeyP" && target.matches(".jp-Cell, .cm-content")
+            ? new WeakRef(target)
+            : undefined;
+        // Let Lab resolve Alt shortcuts before Vim consumes the key. Unmatched keys
+        // continue to CodeMirror, including plain Vim motions and search.
+        if (target.closest(".cm-vimMode .cm-content")) app.commands.processKeydownEvent(event);
+      },
+      true,
+    );
+
     const pending = new WeakSet<Context>();
     function scan() {
       if (document.hidden) return;
@@ -139,4 +249,4 @@ const plugin: JupyterFrontEndPlugin<void> = {
     document.addEventListener("visibilitychange", scan);
   },
 };
-export default plugin;
+export default [plugin, theme];

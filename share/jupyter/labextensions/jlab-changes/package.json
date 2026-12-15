@@ -8,30 +8,35 @@
     "check": "oxlint src && oxfmt --check src"
   },
   "dependencies": {
+    "@codemirror/language": "^6.13.1",
     "@codemirror/state": "^6.4.1",
     "@codemirror/view": "^6.30.0",
     "@jupyterlab/application": "^4.5.0",
+    "@jupyterlab/apputils": "^4.7.7",
     "@jupyterlab/codemirror": "^4.5.0",
     "@jupyterlab/docregistry": "^4.5.0",
     "@jupyterlab/notebook": "^4.5.0",
     "@jupyterlab/services": "^7.5.0",
+    "@lezer/highlight": "^1.2.5",
     "diff": "^8.0.2"
   },
   "devDependencies": {
     "@jupyter/builder": "^1.3.1",
     "@jupyterlab/core-meta": "~4.7.0",
+    "css-loader": "^7.1.5",
     "oxfmt": "latest",
     "oxlint": "latest",
     "typescript": "~5.9.3"
   },
   "jupyterlab": {
     "extension": true,
+    "themePath": "src/theme.css",
     "sharedPackages": {
       "diff": false
     },
     "outputDir": "../share/jupyter/labextensions/jlab-changes",
     "_build": {
-      "load": "static/remoteEntry.b430508fee1a56a8.js",
+      "load": "static/remoteEntry.33f048438d6ce26d.js",
       "extension": "./extension"
     }
   }

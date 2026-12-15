@@ -1,7 +1,7 @@
 [project]
 name = "jlab"
 version = "0.2.0"
-description = "JupyterLab preset (vim, git, basedpyright, ruff format-on-save, Night theme) that runs kernels in the current project's uv environment"
+description = "JupyterLab preset (vim, git, basedpyright, ruff format-on-save, Emacs Dark Default theme) that runs kernels in the current project's uv environment"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -13,6 +13,7 @@ dependencies = [
     "jupyterlab-git>=0.55.0",
     "jupyterlab-lsp>=5.3.0",
     "jupyterlab-night>=0.5.2",
+    "jupyterlab-quickopen>=2.3.0",
     "jupyterlab-vim==4.1.4",
     "lckr-jupyterlab-variableinspector>=3.2.4",
 ]
