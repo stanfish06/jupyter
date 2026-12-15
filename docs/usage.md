@@ -30,6 +30,32 @@ Notebooks store the kernel name `jlab-project`, so a notebook opens with the rig
 - **Formatting.** jupyter-ruff runs ruff in the browser. It reads `ruff.toml`, `.ruff.toml` or `[tool.ruff]` in `pyproject.toml`. `Ctrl/Cmd+S` formats and sorts imports, then saves. `Alt+Shift+F` formats the current cell.
 - **Type checking.** basedpyright runs through jupyterlab-lsp in `standard` mode. A `[tool.basedpyright]` section in the project overrides it.
 
+## Keymap
+
+Firefox and Chromium both use the Ctrl/Cmd shortcuts below, so jlab hands them back to the browser and moves the JupyterLab command to Alt. Where one key does two things, the first applies with the cursor in a code cell or editor.
+
+| Was | Now | Command |
+| --- | --- | --- |
+| `Ctrl+B` | `Alt+B` | Toggle left sidebar; jump to definition; bold in markdown |
+| `Ctrl+D` | `Alt+Shift+K` | Delete line (`Ctrl+Shift+K` moved too) |
+| `Ctrl+D` | `Alt+Shift+D` | Duplicate file in the file browser |
+| `Ctrl+P` | `Alt+Shift+P` | Print |
+| `Ctrl+Shift+B` | `Alt+Shift+R` | Running sessions panel |
+| `Ctrl+Shift+C` | `Alt+P` | Command palette |
+| `Ctrl+Shift+D` | `Alt+Shift+D` | Select next occurrence; toggle simple mode |
+| `Ctrl+Shift+E` | `Alt+Shift+E` | Debugger panel |
+| `Ctrl+Shift+H` | `Alt+Shift+H` | Show keyboard shortcuts |
+| `Ctrl+Shift+K` | `Alt+Shift+K` | Delete line; table of contents; vim: extend selection up |
+| `Ctrl+Shift+J` | `Alt+Shift+J` | Vim: extend selection down |
+| `Ctrl+Shift+M` | `Alt+Shift+M` | Merge cell below; R pipe `%>%` |
+| `Ctrl+Shift+S` | `Alt+Shift+S` | Save as |
+| `Ctrl+Shift+X` | `Alt+Shift+X` | Extension manager |
+| `Ctrl+Shift+Q` | `Alt+Shift+Q` | Close and shut down |
+
+Unchanged: `Ctrl+S` (formats, then saves), `Ctrl+F`/`Ctrl+G` (search in the notebook), the vim keys `Ctrl+1/2/3` and `Ctrl+J/K`, and `Ctrl+W`, which the browser always keeps.
+
+The keymap lives in jlab's defaults (`overrides.d/jlab.json5`). Shortcuts you set in Settings > Keyboard Shortcuts override it.
+
 ## Settings and state
 
 | Path | Contents |
@@ -39,7 +65,7 @@ Notebooks store the kernel name `jlab-project`, so a notebook opens with the rig
 | `~/.local/state/jlab/workspaces/<hash>/` | Open tabs and layout, one folder per project |
 | `~/.local/state/jlab/kernels/<hash>/` | Generated project kernelspec |
 
-The theme and `Ctrl/Cmd+S` shortcut are copied into `user-settings/` on first run and never overwritten. Delete a file there to get the current default back. jlab does not read `~/.jupyter`.
+The theme file is copied into `user-settings/` on first run and never overwritten, because JupyterLab only applies font overrides from user settings. Delete it to get the current default back. jlab does not read `~/.jupyter`.
 
 ## Limitations
 

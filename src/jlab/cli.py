@@ -19,7 +19,7 @@ from pathlib import Path
 PROJECT_KERNEL = "jlab-project"
 APP = "jlab"
 PACKAGED_CONFIG_DIR = Path(__file__).parent / "config"
-# Settings JupyterLab reads only from user settings (theme font overrides); copied if missing
+# Theme font overrides only apply from user settings, not defaults; copied if missing
 SEED_SETTINGS_DIR = Path(__file__).parent / "user-settings"
 
 

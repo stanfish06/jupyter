@@ -1,0 +1,87 @@
+// jlab setting defaults. JupyterLab reads {sys.prefix}/share/jupyter/lab/settings/overrides.d/*.json5.
+// User settings in ~/.config/jlab/lab/user-settings override every value here.
+{
+  "@jupyter-lsp/jupyterlab-lsp:plugin": {
+    "language_servers": {
+      "basedpyright": {
+        "serverSettings": {
+          "basedpyright.analysis.typeCheckingMode": "standard"
+        },
+        "priority": 100
+      }
+    }
+  },
+  "@jupyterlab/apputils-extension:notification": {
+    "fetchNews": "false",
+    "checkForUpdates": false
+  },
+  "jupyter-ruff:plugin": {
+    "format-on-save": true,
+    "sort-imports": true
+  },
+  "@jupyterlab/shortcuts-extension:shortcuts": {
+    // Appended to every extension's default shortcuts. A "disabled" entry removes the default
+    // with the same keys and selector.
+    "shortcuts": [
+        // Ctrl/Cmd+S formats with ruff, then saves. jupyter-ruff's own format-on-save formats
+        // after the save has serialized the document, so the file on disk lags one save behind.
+        { "command": "apputils:run-all-enabled", "keys": ["Accel S"], "selector": ".jp-Notebook", "args": { "commands": ["jupyter-ruff:format-all-cells", "docmanager:save"] } },
+        { "command": "apputils:run-all-enabled", "keys": ["Accel S"], "selector": ".jp-FileEditor", "args": { "commands": ["jupyter-ruff:format-editor", "docmanager:save"] } },
+
+        // Give Ctrl/Cmd shortcuts that Firefox or Chromium use back to the browser (bookmarks, print,
+        // devtools, quit) and move the JupyterLab command to Alt. Accel X becomes Alt X unless
+        // Alt X is a browser key too (Alt D: address bar; Alt Shift B: Chrome bookmarks bar).
+        { "command": "application:toggle-left-area", "keys": ["Accel B"], "selector": "body", "disabled": true },
+        { "command": "application:toggle-left-area", "keys": ["Alt B"], "selector": "body" },
+        { "command": "codemirror:markdown-toggle-bold", "keys": ["Accel B"], "selector": ".cm-content[data-language='markdown']", "disabled": true },
+        { "command": "codemirror:markdown-toggle-bold", "keys": ["Alt B"], "selector": ".cm-content[data-language='markdown']" },
+        { "command": "lsp:jump-to-definition", "keys": ["Accel B"], "selector": ".jp-Notebook .jp-CodeCell", "disabled": true },
+        { "command": "lsp:jump-to-definition", "keys": ["Alt B"], "selector": ".jp-Notebook .jp-CodeCell" },
+        { "command": "lsp:jump-to-definition", "keys": ["Accel B"], "selector": ".jp-FileEditor", "disabled": true },
+        { "command": "lsp:jump-to-definition", "keys": ["Alt B"], "selector": ".jp-FileEditor" },
+        { "command": "codemirror:delete-line", "keys": ["Accel D"], "selector": ".cm-content", "disabled": true },
+        { "command": "filebrowser:duplicate", "keys": ["Accel D"], "selector": ".jp-DirListing-content .jp-DirListing-itemText", "disabled": true },
+        { "command": "filebrowser:duplicate", "keys": ["Alt Shift D"], "selector": ".jp-DirListing-content .jp-DirListing-itemText" },
+        { "command": "apputils:print", "keys": ["Accel P"], "selector": "body", "disabled": true },
+        { "command": "apputils:print", "keys": ["Alt Shift P"], "selector": "body" },
+        { "command": "running:show-panel", "keys": ["Accel Shift B"], "selector": "body", "disabled": true },
+        { "command": "running:show-panel", "keys": ["Alt Shift R"], "selector": "body" },
+        { "command": "apputils:activate-command-palette", "keys": ["Accel Shift C"], "selector": "body", "disabled": true },
+        { "command": "apputils:activate-command-palette", "keys": ["Alt P"], "selector": "body" },
+        { "command": "application:toggle-mode", "keys": ["Accel Shift D"], "selector": "body", "disabled": true },
+        { "command": "application:toggle-mode", "keys": ["Alt Shift D"], "selector": "body" },
+        { "command": "codemirror:select-next-occurrence", "keys": ["Accel Shift D"], "selector": ".cm-content", "disabled": true },
+        { "command": "codemirror:select-next-occurrence", "keys": ["Alt Shift D"], "selector": ".cm-content" },
+        { "command": "debugger:show-panel", "keys": ["Accel Shift E"], "selector": "body", "disabled": true },
+        { "command": "debugger:show-panel", "keys": ["Alt Shift E"], "selector": "body" },
+        { "command": "apputils:display-shortcuts", "keys": ["Accel Shift H"], "selector": "body", "disabled": true },
+        { "command": "apputils:display-shortcuts", "keys": ["Alt Shift H"], "selector": "body" },
+        { "command": "codemirror:delete-line", "keys": ["Accel Shift K"], "selector": ".cm-content", "disabled": true },
+        { "command": "codemirror:delete-line", "keys": ["Alt Shift K"], "selector": ".cm-content" },
+        { "command": "toc:show-panel", "keys": ["Accel Shift K"], "selector": "body", "disabled": true },
+        { "command": "toc:show-panel", "keys": ["Alt Shift K"], "selector": "body" },
+        { "command": "console:replace-selection", "keys": ["Accel Shift M"], "selector": ".jp-CodeConsole-promptCell [data-jp-editor-language='r']", "disabled": true },
+        { "command": "console:replace-selection", "keys": ["Alt Shift M"], "selector": ".jp-CodeConsole-promptCell [data-jp-editor-language='r']", "args": {"text": "%>% "} },
+        { "command": "fileeditor:replace-selection", "keys": ["Accel Shift M"], "selector": ".jp-FileEditor [data-jp-editor-language='r']", "disabled": true },
+        { "command": "fileeditor:replace-selection", "keys": ["Alt Shift M"], "selector": ".jp-FileEditor [data-jp-editor-language='r']", "args": {"text": "%>% "} },
+        { "command": "notebook:replace-selection", "keys": ["Accel Shift M"], "selector": ".jp-Notebook.jp-mod-editMode [data-jp-editor-language='r']", "disabled": true },
+        { "command": "notebook:replace-selection", "keys": ["Alt Shift M"], "selector": ".jp-Notebook.jp-mod-editMode [data-jp-editor-language='r']", "args": {"text": "%>% "} },
+        { "command": "notebook:merge-cell-below", "keys": ["Ctrl Shift M"], "selector": ".jp-Notebook.jp-mod-commandMode:not(.jp-mod-readWrite) :focus", "disabled": true },
+        { "command": "notebook:merge-cell-below", "keys": ["Alt Shift M"], "selector": ".jp-Notebook.jp-mod-commandMode:not(.jp-mod-readWrite) :focus" },
+        { "command": "docmanager:save-as", "keys": ["Accel Shift S"], "selector": "body", "disabled": true },
+        { "command": "docmanager:save-as", "keys": ["Alt Shift S"], "selector": "body" },
+        { "command": "extensionmanager:show-panel", "keys": ["Accel Shift X"], "selector": "body", "disabled": true },
+        { "command": "extensionmanager:show-panel", "keys": ["Alt Shift X"], "selector": "body" },
+        { "command": "notebook:extend-marked-cells-below", "keys": ["Ctrl Shift J"], "selector": ".jp-NotebookPanel[data-jp-vim-mode='true'] .jp-Notebook.jp-mod-editMode", "disabled": true },
+        { "command": "notebook:extend-marked-cells-below", "keys": ["Alt Shift J"], "selector": ".jp-NotebookPanel[data-jp-vim-mode='true'] .jp-Notebook.jp-mod-editMode" },
+        { "command": "notebook:extend-marked-cells-below", "keys": ["Ctrl Shift J"], "selector": ".jp-NotebookPanel[data-jp-vim-mode='true'] .jp-Notebook.jp-mod-commandMode :focus:not(:read-write)", "disabled": true },
+        { "command": "notebook:extend-marked-cells-below", "keys": ["Alt Shift J"], "selector": ".jp-NotebookPanel[data-jp-vim-mode='true'] .jp-Notebook.jp-mod-commandMode :focus:not(:read-write)" },
+        { "command": "notebook:extend-marked-cells-above", "keys": ["Ctrl Shift K"], "selector": ".jp-NotebookPanel[data-jp-vim-mode='true'] .jp-Notebook.jp-mod-editMode", "disabled": true },
+        { "command": "notebook:extend-marked-cells-above", "keys": ["Alt Shift K"], "selector": ".jp-NotebookPanel[data-jp-vim-mode='true'] .jp-Notebook.jp-mod-editMode" },
+        { "command": "notebook:extend-marked-cells-above", "keys": ["Ctrl Shift K"], "selector": ".jp-NotebookPanel[data-jp-vim-mode='true'] .jp-Notebook.jp-mod-commandMode :focus:not(:read-write)", "disabled": true },
+        { "command": "notebook:extend-marked-cells-above", "keys": ["Alt Shift K"], "selector": ".jp-NotebookPanel[data-jp-vim-mode='true'] .jp-Notebook.jp-mod-commandMode :focus:not(:read-write)" },
+        { "command": "filemenu:close-and-cleanup", "keys": ["Ctrl Shift Q"], "selector": ".jp-LabShell", "disabled": true },
+        { "command": "filemenu:close-and-cleanup", "keys": ["Alt Shift Q"], "selector": ".jp-LabShell" },
+    ]
+  }
+}

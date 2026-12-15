@@ -27,9 +27,9 @@ dev = ["ruff>=0.17.7", "ty"]
 requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
-# Lab setting defaults; JupyterLab reads {sys.prefix}/share/jupyter/lab/settings/overrides.d/*.json
+# Lab setting defaults; JupyterLab reads {sys.prefix}/share/jupyter/lab/settings/overrides.d/*.json5
 [tool.hatch.build.targets.wheel.shared-data]
-"share/jupyter/lab/settings/overrides.d/jlab.json" = "share/jupyter/lab/settings/overrides.d/jlab.json"
+"share/jupyter/lab/settings/overrides.d/jlab.json5" = "share/jupyter/lab/settings/overrides.d/jlab.json5"
 
 [tool.ruff]
 line-length = 100
