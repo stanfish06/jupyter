@@ -51,6 +51,7 @@ Firefox and Chromium both use the Ctrl/Cmd shortcuts below, so jlab hands them b
 | `Ctrl+Shift+S` | `Alt+Shift+S` | Save as |
 | `Ctrl+Shift+X` | `Alt+Shift+X` | Extension manager |
 | `Ctrl+Shift+Q` | `Alt+Shift+Q` | Close and shut down |
+| `Ctrl + G`/`Shift + Tab` | `Ctrl + G`/`Shift + Tab` | lsp hover |
 
 Unchanged: `Ctrl+S` (formats, then saves), `Ctrl+F`/`Ctrl+G` (search in the notebook), the vim keys `Ctrl+1/2/3` and `Ctrl+J/K`, and `Ctrl+W`, which the browser always keeps.
 
