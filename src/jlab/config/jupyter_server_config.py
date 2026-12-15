@@ -9,6 +9,8 @@ from jupyter_lsp.specs.basedpyright import BasedPyrightLanguageServer
 c = get_config()  # noqa: F821  # ty: ignore[unresolved-reference]
 
 c.ServerApp.open_browser = False
+# Lab hides its Show Hidden Files command unless the server allows dotfiles.
+c.ContentsManager.allow_hidden = True
 # Extensions come from jlab's pyproject.toml; installs through the UI would land in the tool env
 c.LabApp.extension_manager = "readonly"
 

@@ -185,6 +185,31 @@ def check_theme():
     print("Emacs theme, Vim cursor and theme switching passed", flush=True)
 
 
+def check_hidden_files():
+    listing = 'document.querySelector(".jp-FileBrowser .jp-DirListing-content")'
+    wait(f'{listing}?.innerText.includes("notes.md")')
+    hidden = f'{listing}.innerText.includes(".hidden.txt")'
+    wait(f"!{hidden}")
+    for show in (True, False):
+        x, y = json.loads(
+            evaluate(f"""(() => {{
+          const rect = {listing}.getBoundingClientRect();
+          return [rect.x + rect.width/2, rect.bottom - 20];
+        }})()""")
+        )
+        browser("mouse", "move", str(x), str(y))
+        browser("mouse", "down", "right")
+        browser("mouse", "up", "right")
+        wait('document.querySelector(".lm-Menu")?.innerText.includes("Show Hidden Files")', 5)
+        if not show:
+            browser("screenshot", str(ROOT / "hidden-files.png"))
+        evaluate("""Array.from(document.querySelectorAll(".lm-Menu-item"))
+          .find(el=>el.innerText.includes("Show Hidden Files"))
+          .setAttribute("data-test-toggle","")""")
+        browser("click", "[data-test-toggle]")
+        wait(hidden if show else f"!{hidden}", 5)
+
+
 def test_browser(url):
     browser("open", url.replace("/lab?", "/lab/tree/demo.ipynb?"))
     wait('window.jupyterapp && document.querySelector(".jp-Notebook .jlab-changed")', 40)
@@ -240,10 +265,44 @@ def test_browser(url):
     wait('nb.content.widgets[1].node.querySelector(".jlab-git .cm-gutterElement")')
     print("Notebook, Vim, busy, dirty and idle reload passed", flush=True)
     evaluate('void openFile("notes.md")')
+    wait(
+        'jupyterapp.shell.currentWidget.context?.path==="notes.md" && '
+        'jupyterapp.shell.currentWidget.content.node.matches(".jp-FileEditor")'
+    )
+    wait('document.activeElement.matches(".cm-vimMode .cm-content")')
+    browser("press", "Alt+Shift+p")
+    wait('document.activeElement.matches("#command-palette input")')
+    browser("keyboard", "type", "markdown preview")
+    wait(
+        'document.querySelector("#command-palette .lm-mod-active")'
+        '?.innerText.includes("Show Markdown Preview")'
+    )
+    browser("press", "Enter")
     wait('document.querySelector(".jp-MarkdownViewer h1")')
+    evaluate(
+        'window.pageBody=document.querySelector(".jp-MarkdownViewer .jp-RenderedMarkdown");void 0'
+    )
+    wait("pageBody.scrollHeight > pageBody.clientHeight")
+    browser("screenshot", str(ROOT / "markdown-split.png"))
+    for down, up in (("j", "k"), ("ArrowDown", "ArrowUp"), ("PageDown", "PageUp")):
+        browser("press", down)
+        wait("pageBody.scrollTop > 0", 4)
+        browser("press", up)
+        wait("pageBody.scrollTop === 0", 4)
+    browser("press", "Shift+g")
+    wait("pageBody.scrollTop + pageBody.clientHeight >= pageBody.scrollHeight - 1", 4)
+    browser("press", "g")
+    browser("press", "g")
+    wait("pageBody.scrollTop === 0", 4)
+    browser("press", "End")
+    wait("pageBody.scrollTop + pageBody.clientHeight >= pageBody.scrollHeight - 1", 4)
+    browser("press", "Home")
+    wait("pageBody.scrollTop === 0", 4)
+    print("Markdown editor, preview and navigation passed", flush=True)
     (FILES / "notes.md").write_text("# Updated Markdown")
     wait('document.querySelector(".jp-MarkdownViewer h1").textContent.includes("Updated")')
     browser("screenshot", str(ROOT / "preview.png"))
+    check_hidden_files()
     browser("press", "Alt+p")
     wait('document.activeElement.matches("#jupyterlab-quickopen input")')
     browser("keyboard", "type", "sample")
@@ -306,7 +365,8 @@ def main():
     print("Review files", ROOT, flush=True)
     (FILES / "src").mkdir(parents=True)
     write_notebook("x = 1")
-    (FILES / "notes.md").write_text("# Preview")
+    (FILES / ".hidden.txt").write_text("Hidden file")
+    (FILES / "notes.md").write_text("# Preview\n\n" + "Scroll this **paragraph**.\n\n" * 100)
     (FILES / "theme.py").write_text(
         "def greet(name, enabled=True):\n    # Greeting\n    if enabled:\n"
         '        print("hello", name, 42)\n    return name.upper()\n'

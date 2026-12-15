@@ -2,7 +2,7 @@
 // User settings in ~/.config/jlab/lab/user-settings override every value here.
 {
   "@jupyterlab/docmanager-extension:plugin": {
-    "defaultViewers": { "markdown": "Markdown Preview" }
+    "defaultViewers": { "markdown": "Editor" }
   },
   "@jupyterlab/git:plugin": {
     "fileClickAction": "diff-on-single"

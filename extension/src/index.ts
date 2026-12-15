@@ -169,14 +169,88 @@ async function refresh(app: JupyterFrontEnd, panel: Panel) {
   context._updateContentsModel(file);
 }
 
+function bindPreviewKeys(node: HTMLElement) {
+  let lastG = -Infinity;
+  node.addEventListener("focusout", () => {
+    lastG = -Infinity;
+  });
+  node.addEventListener("keydown", (event) => {
+    const { target, key } = event;
+    const previousG = lastG;
+    lastG = -Infinity;
+    if (
+      !(target instanceof HTMLElement) ||
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.metaKey ||
+      event.altKey ||
+      event.ctrlKey ||
+      (event.shiftKey && key !== "G")
+    )
+      return;
+
+    // Lab focuses the viewer, while its renderer owns the scrollbars.
+    const viewer = target.closest(".jp-MarkdownViewer");
+    const page = viewer?.querySelector<HTMLElement>(".jp-RenderedMarkdown");
+    if (!page || (target !== viewer && target !== page)) return;
+    const line = parseFloat(getComputedStyle(page).lineHeight) || 24;
+    const step = Math.max(line, page.clientHeight - line);
+    switch (key) {
+      case "j":
+      case "ArrowDown":
+        page.scrollTop += line;
+        break;
+      case "k":
+      case "ArrowUp":
+        page.scrollTop -= line;
+        break;
+      case "h":
+      case "ArrowLeft":
+        page.scrollLeft -= line;
+        break;
+      case "l":
+      case "ArrowRight":
+        page.scrollLeft += line;
+        break;
+      case "PageDown":
+        page.scrollTop += step;
+        break;
+      case "PageUp":
+        page.scrollTop -= step;
+        break;
+      case "g":
+        if (event.timeStamp - previousG < 800) page.scrollTop = 0;
+        else lastG = event.timeStamp;
+        break;
+      case "Home":
+        page.scrollTop = 0;
+        break;
+      case "G":
+      case "End":
+        page.scrollTop = page.scrollHeight;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+  });
+}
+
 const plugin: JupyterFrontEndPlugin<void> = {
   id: "jlab-changes:plugin",
   autoStart: true,
   activate(app) {
+    app.contextMenu.addItem({
+      command: "filebrowser:toggle-hidden-files",
+      selector: ".jp-DirListing",
+      rank: 10,
+    });
     const tracked = new WeakSet<Context>();
     for (const factory of ["Notebook", "Editor", "Markdown Preview"]) {
       app.docRegistry.addWidgetExtension(factory, {
-        createNew(_, ctx) {
+        createNew(widget, ctx) {
+          if (factory === "Markdown Preview") bindPreviewKeys(widget.node);
           if (tracked.has(ctx)) return;
           tracked.add(ctx);
           trackSavedState(ctx);

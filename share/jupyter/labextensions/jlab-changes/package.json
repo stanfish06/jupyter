@@ -36,7 +36,7 @@
     },
     "outputDir": "../share/jupyter/labextensions/jlab-changes",
     "_build": {
-      "load": "static/remoteEntry.33f048438d6ce26d.js",
+      "load": "static/remoteEntry.d119f461cb395cc5.js",
       "extension": "./extension"
     }
   }

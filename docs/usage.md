@@ -12,7 +12,8 @@ jlab path                                # print the directories jlab uses
 
 - In Vim Normal mode, `h j k l` stay in the current cell. Press `Esc` to enter notebook command mode, then `j` or `k` to select another cell. Press `Enter` to edit it. From Insert mode the first `Esc` returns to Normal mode.
 - Blue bars mark changed lines, green bars mark additions, and red triangles mark deletions relative to Git HEAD. Notebook comparisons use cell source and match by cell ID, falling back to position for old notebooks without IDs. Use the Git panel for deleted cells and full diffs. Single-click a changed file to open its diff.
-- Markdown opens in preview. Right-click the preview and choose **Show Markdown Editor** to edit.
+- Right-click the file list and select **Show Hidden Files** to toggle dotfiles. The server allows access to hidden files under its root even when the list hides them. To disable that access, set `c.ContentsManager.allow_hidden = False` in `~/.config/jlab/jupyter_server_config.py` and restart.
+- Markdown files open in the editor. Press `Alt+Shift+P` and run **Show Markdown Preview** to open a live preview beside the source. With the preview focused, use `j`/`k` or the arrow keys to scroll, `PageUp`/`PageDown` to move a page, and `gg`/`G` or `Home`/`End` to jump to the top or bottom. Use `h`/`l` for horizontal scrolling.
 - While the browser tab is visible, jlab checks disk timestamps every two seconds and refreshes Git baselines every ten seconds. Clean text files, Markdown previews and idle notebooks reload automatically. Notebook reload replaces the notebook model from disk, keeps the kernel and restores the selected cell by ID. Save local changes before editing externally. Dirty, collaborative and busy documents skip automatic reload.
 - Line comparisons skip editors over one million characters and stop after a 30 ms diff budget. The full Git diff remains available.
 
