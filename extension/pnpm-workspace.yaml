@@ -1,0 +1,4 @@
+allowBuilds:
+  '@fortawesome/fontawesome-free': false
+minimumReleaseAgeExclude:
+  - '@jupyterlab/core-meta@4.7.0'

@@ -8,6 +8,14 @@ jlab --port 9999 --ServerApp.open_browser=True
 jlab path                                # print the directories jlab uses
 ```
 
+## Editing and reviewing changes
+
+- In Vim Normal mode, `h j k l` stay in the current cell. Press `Esc` to enter notebook command mode, then `j` or `k` to select another cell. Press `Enter` to edit it. From Insert mode the first `Esc` returns to Normal mode.
+- Blue bars mark changed lines, green bars mark additions, and red triangles mark deletions relative to Git HEAD. Notebook comparisons use cell source and match by cell ID, falling back to position for old notebooks without IDs. Use the Git panel for deleted cells and full diffs. Single-click a changed file to open its diff.
+- Markdown opens in preview. Right-click the preview and choose **Show Markdown Editor** to edit.
+- While the browser tab is visible, jlab checks disk timestamps every two seconds and refreshes Git baselines every ten seconds. Clean text files, Markdown previews and idle notebooks reload automatically. Notebook reload replaces the notebook model from disk, keeps the kernel and restores the selected cell by ID. Save local changes before editing externally. Dirty, collaborative and busy documents skip automatic reload.
+- Line comparisons skip editors over one million characters and stop after a 30 ms diff budget. The full Git diff remains available.
+
 ## Kernel
 
 jlab looks for these starting in the current directory and moving up through its parents. The first match sets the default kernel, named `Python (<dir name>)`:

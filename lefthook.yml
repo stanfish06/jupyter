@@ -12,3 +12,6 @@ pre-commit:
     - name: ty
       glob: "*.py"
       run: uv run ty check src
+    - name: extension
+      glob: "extension/src/*.ts"
+      run: pnpm --dir extension run check

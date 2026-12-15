@@ -14,6 +14,9 @@ import shutil
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from jlab.vim import prepare_vim
 
 # Kernel name stored in notebook metadata; constant so notebooks reopen in any jlab project
 PROJECT_KERNEL = "jlab-project"
@@ -143,7 +146,10 @@ def main(argv: list[str] | None = None) -> None:
     # Import after configure_env: jupyter_core reads the env vars at import/startup
     from jupyterlab.labapp import LabApp
 
-    LabApp.launch_instance(argv=args)
+    with TemporaryDirectory(prefix="jlab-") as data:
+        prepare_vim(Path(data))
+        _prepend("JUPYTER_PATH", data)
+        LabApp.launch_instance(argv=args)
 
 
 if __name__ == "__main__":

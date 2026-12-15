@@ -711,7 +711,7 @@ requires-dist = [
     { name = "jupyterlab-git", specifier = ">=0.55.0" },
     { name = "jupyterlab-lsp", specifier = ">=5.3.0" },
     { name = "jupyterlab-night", specifier = ">=0.5.2" },
-    { name = "jupyterlab-vim", specifier = ">=4.1.4" },
+    { name = "jupyterlab-vim", specifier = "==4.1.4" },
     { name = "lckr-jupyterlab-variableinspector", specifier = ">=3.2.4" },
 ]
 

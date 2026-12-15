@@ -13,7 +13,7 @@ dependencies = [
     "jupyterlab-git>=0.55.0",
     "jupyterlab-lsp>=5.3.0",
     "jupyterlab-night>=0.5.2",
-    "jupyterlab-vim>=4.1.4",
+    "jupyterlab-vim==4.1.4",
     "lckr-jupyterlab-variableinspector>=3.2.4",
 ]
 
@@ -29,6 +29,8 @@ build-backend = "hatchling.build"
 
 # Lab setting defaults; JupyterLab reads {sys.prefix}/share/jupyter/lab/settings/overrides.d/*.json5
 [tool.hatch.build.targets.wheel.shared-data]
+"extension/LICENSE.diff" = "share/jupyter/labextensions/jlab-changes/LICENSE.diff"
+"share/jupyter/labextensions/jlab-changes" = "share/jupyter/labextensions/jlab-changes"
 "share/jupyter/lab/settings/overrides.d/jlab.json5" = "share/jupyter/lab/settings/overrides.d/jlab.json5"
 
 [tool.ruff]

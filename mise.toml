@@ -25,3 +25,13 @@ run = [
     "uv run ruff check src",
     "uv run ty check src",
 ]
+
+[tasks.extension]
+run = [
+    "pnpm --dir extension install --frozen-lockfile",
+    "uv run pnpm --dir extension run build",
+    "uv sync --reinstall-package jlab",
+]
+
+[tasks.e2e]
+run = "uv run python tests/workflow.py"

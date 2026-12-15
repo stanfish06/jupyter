@@ -10,3 +10,6 @@ wheels/
 .venv
 
 .ipynb_checkpoints/
+
+extension/node_modules/
+extension/lib/

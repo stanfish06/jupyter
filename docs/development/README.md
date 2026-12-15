@@ -22,3 +22,11 @@ Changes to settings files only take effect after `mise run install`. uv copies d
 | `src/jlab/user-settings/` | First-run copy of the theme file; JupyterLab applies font overrides only from user settings |
 
 To add an extension, add the package to `dependencies` in `pyproject.toml`, then run `uv lock` and `mise run install`.
+
+## Local extension
+
+Edit `extension/src/`, then run `mise run extension` with pnpm available. This builds the JupyterLab extension and refreshes the checkout's installed data files. Include the generated `share/jupyter/labextensions/jlab-changes/` files so uv tool installs can run without Node.
+
+Run `pnpm --dir extension run check` and `mise run e2e`. The latter needs agent-browser, Chromium, and a configured Git identity. It creates a private repository under `~/jlab-check-*`, starts a local server, saves screenshots and logs there, and stops the server after testing.
+
+When upgrading JupyterLab, recheck the document context's private `_updateContentsModel` method used to update save-conflict metadata after a guarded reload. The Vim override in `src/jlab/vim.py` targets the pinned 4.1.4 webpack bundle and runs only on a private copy.
