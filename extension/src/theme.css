@@ -3,6 +3,7 @@
   --dark-bg: #101015;
   --dark-fg: #ebebeb;
   --dark-tab: #a9d344;
+  --dark-selected-row: #455f20;
   --dark-number: #989898;
   --dark-yellow: #fff244;
   --dark-nord: #a0d9ff;
@@ -68,7 +69,7 @@
   --jp-mirror-editor-keyword-color: var(--dark-yellow);
   --jp-mirror-editor-string-color: #66eb66;
   --jp-mirror-editor-string-2-color: #66eb66;
-  --jp-mirror-editor-comment-color: #666;
+  --jp-mirror-editor-comment-color: var(--dark-number);
   --jp-mirror-editor-def-color: var(--dark-nord);
   --jp-mirror-editor-builtin-color: var(--dark-nord);
   --jp-mirror-editor-atom-color: #d87c88;
@@ -146,6 +147,42 @@
   border-left-color: #eca8a8;
 }
 
+/* Git rows and completion items use white labels even in dark themes. */
+#jp-git-sessions,
+.jp-Completer-item.jp-mod-active {
+  --jp-brand-color1: var(--dark-selected-row);
+}
+#jp-git-sessions {
+  --md-blue-500: #235d88;
+  --md-blue-600: #286d9e;
+  --md-blue-700: #19496d;
+}
+#jp-git-sessions .jp-AccordionPanel-toolbar {
+  --jp-ui-inverse-font-color0: var(--dark-fg);
+}
+#jp-git-sessions .MuiButton-root {
+  --jp-brand-color1: var(--dark-tab);
+  --jp-ui-inverse-font-color1: var(--dark-bg);
+}
+#jp-git-sessions textarea:focus {
+  --jp-brand-color1: var(--dark-nord);
+}
+:is(#jp-git-sessions, .jp-DocumentSearch-overlay) :is(input, textarea)::placeholder,
+.jp-RunningSessions-item-label-kernel-id {
+  color: var(--jp-ui-font-color2);
+}
+/* The search component exposes its input but keeps ::placeholder inside
+   the shadow root. Brighten only the empty, transparent input. */
+jp-search::part(control):placeholder-shown {
+  filter: brightness(1.6);
+}
+.jp-Notebook-diff {
+  --jp-diff-added-color0: #24672f;
+}
+.jp-DirListing-item.jp-mod-selected .jp-icon-selectable[fill] {
+  fill: var(--dark-bg);
+}
+
 .lm-DockPanel .lm-TabBar {
   background: #252525;
 }
@@ -178,14 +215,8 @@
 .jp-RenderedHTMLCommon h3 {
   color: #b7b7b7;
 }
-.jp-RenderedHTMLCommon h4 {
+.jp-RenderedHTMLCommon :is(h4, h5, h6) {
   color: var(--dark-number);
-}
-.jp-RenderedHTMLCommon h5 {
-  color: #7d7d7d;
-}
-.jp-RenderedHTMLCommon h6 {
-  color: #666;
 }
 .jp-RenderedHTMLCommon a {
   color: var(--dark-link);
@@ -194,4 +225,45 @@
 .jp-RenderedHTMLCommon :is(code, pre) {
   color: var(--dark-fg);
   background: #131313;
+}
+
+/* Keep explicit ANSI background pairs intact. The same foregrounds must
+   remain readable on the notebook canvas and the tinted traceback panel. */
+.jp-RenderedText pre span:not([class*="-bg"], [style*="background"]) {
+  &.ansi-black-fg {
+    color: var(--dark-number);
+  }
+  &.ansi-black-intense-fg {
+    color: #b7b7b7;
+  }
+  &.ansi-red-fg {
+    color: #ec8989;
+  }
+  &.ansi-red-intense-fg {
+    color: #ffaaaa;
+  }
+  &.ansi-green-fg {
+    color: #70c980;
+  }
+  &.ansi-green-intense-fg {
+    color: #66eb66;
+  }
+  &.ansi-yellow-intense-fg {
+    color: var(--dark-yellow);
+  }
+  &.ansi-blue-fg {
+    color: #8abae1;
+  }
+  &.ansi-blue-intense-fg {
+    color: var(--dark-nord);
+  }
+  &.ansi-magenta-fg {
+    color: #df91dc;
+  }
+  &.ansi-magenta-intense-fg {
+    color: #e1bee9;
+  }
+  &.ansi-cyan-intense-fg {
+    color: #abebe2;
+  }
 }

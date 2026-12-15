@@ -158,6 +158,44 @@ def check_block_cursor():
     )
 
 
+def check_git_contrast():
+    # Measure the labels separately. Git can override the row color on child spans.
+    ratios = json.loads(
+        evaluate(r"""(() => {
+      const panel = document.querySelector("#jp-git-sessions");
+      const luminance = color => color.match(/[\d.]+/g).slice(0,3).reduce((sum, value, i) => {
+        const c = Number(value) / 255;
+        const linear = c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        return sum + [0.2126, 0.7152, 0.0722][i] * linear;
+      }, 0);
+      const results = {};
+      for (const [name, selector] of Object.entries({
+        file: '[data-test-selected="true"]',
+        branch: '[role=listitem]:has([data-icon="git:branch"])',
+        count: '.jp-AccordionPanel-toolbar > span'
+      })) {
+        results[name] = [];
+        for (const row of panel.querySelectorAll(selector)) {
+          const bg = getComputedStyle(row).backgroundColor;
+          if (bg === "rgba(0, 0, 0, 0)") continue;
+          const nodes = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+          while (nodes.nextNode()) {
+            const text = nodes.currentNode;
+            if (!text.textContent.trim()) continue;
+            const fg = getComputedStyle(text.parentElement).color;
+            const ratio = (luminance(fg) + 0.05) / (luminance(bg) + 0.05);
+            results[name].push(Math.max(ratio, 1/ratio));
+          }
+        }
+      }
+      return results;
+    })()""")
+    )
+    for label, values in ratios.items():
+        assert values and min(values) >= 4.5, (label, values)
+        print(f"Git {label} contrast {min(values):.2f}:1", flush=True)
+
+
 def check_theme():
     evaluate('void openFile("theme.py")')
     wait('jupyterapp.shell.currentWidget.context.path==="theme.py"')
@@ -171,7 +209,7 @@ def check_theme():
         "def": "rgb(255, 242, 68)",
         "greet": "rgb(160, 217, 255)",
         '"hello"': "rgb(102, 235, 102)",
-        "# Greeting": "rgb(102, 102, 102)",
+        "# Greeting": "rgb(152, 152, 152)",
         "True": "rgb(216, 124, 136)",
     }.items():
         assert json.loads(evaluate(f"syntaxColor({json.dumps(token)})")) == color, token
@@ -354,6 +392,9 @@ def test_browser(url):
     time.sleep(1)
     print(evaluate("jupyterapp.shell.currentWidget.node.className"))
     wait('document.querySelector(".jp-git-diff-root")')
+    check_git_contrast()
+    evaluate("""document.querySelector('#jp-git-sessions [data-test-selected="true"]')
+        .scrollIntoView({block:"center"})""")
     time.sleep(1)
     browser("screenshot", str(ROOT / "diff.png"))
     check_theme()
