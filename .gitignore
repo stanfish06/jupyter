@@ -9,9 +9,4 @@ wheels/
 # Virtual environments
 .venv
 
-jupyter-application/*
-jupyter-user-settings/*
-jupyter-workspaces/*
-
-!*.md
-*checkpoints
+.ipynb_checkpoints/

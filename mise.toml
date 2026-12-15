@@ -3,37 +3,25 @@ uv = "latest"
 
 [settings]
 python.uv_venv_auto = true
-
-[env]
-JUPYTERLAB_DIR = './jupyter-application'
-JUPYTERLAB_SETTINGS_DIR = './jupyter-user-settings'
-JUPYTERLAB_WORKSPACES_DIR = './jupyter-workspaces'
-JUPYTER_CONFIG_DIR = '.'
-JUPYTER_CONFIG_PATH = './jupyter-workspaces:./jupyter-user-settings'
-
-[tasks.start]
-run = "uv run jupyter lab --no-browser"
-
-[tasks.debug]
-run = "uv run jupyter lab --no-browser --debug"
-
-[tasks.check]
-run = [
-    "uv run jupyter lab path",
-    "uv run jupyter --paths"
-]
+# uv manages Python from .python-version; keep mise from also installing it
+idiomatic_version_file_enable_tools = []
 
 [tasks.sync]
 run = "uv sync"
 
-[tasks.build]
-run = "uv run jupyter lab build"
+[tasks.start]
+run = "uv run jlab"
 
-[tasks.config]
-run = "uv run jupyter lab --generate-config"
+[tasks.debug]
+run = "uv run jlab --debug"
 
-[tasks.rice]
+[tasks.install]
+description = "Install this checkout as the global jlab tool"
+run = "uv tool install --reinstall ."
+
+[tasks.lint]
 run = [
-    "mkdir -p ./jupyter-user-settings/@jupyterlab",
-    "cp -r ./custom-configs/* ./jupyter-user-settings/@jupyterlab"
+    "uv run ruff format src",
+    "uv run ruff check src",
+    "uv run ty check src",
 ]

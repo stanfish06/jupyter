@@ -1,0 +1,21 @@
+{
+    // Keyboard Shortcuts
+    // @jupyterlab/shortcuts-extension:shortcuts
+    // Seeded by jlab. Ctrl/Cmd+S formats with ruff, then saves. jupyter-ruff's own
+    // format-on-save formats after the save has already serialized the document, so the
+    // file on disk would lag one save behind.
+    "shortcuts": [
+        {
+            "command": "apputils:run-all-enabled",
+            "keys": ["Accel S"],
+            "selector": ".jp-Notebook",
+            "args": {"commands": ["jupyter-ruff:format-all-cells", "docmanager:save"]}
+        },
+        {
+            "command": "apputils:run-all-enabled",
+            "keys": ["Accel S"],
+            "selector": ".jp-FileEditor",
+            "args": {"commands": ["jupyter-ruff:format-editor", "docmanager:save"]}
+        }
+    ]
+}

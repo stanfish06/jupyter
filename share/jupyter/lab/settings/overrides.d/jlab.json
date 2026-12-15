@@ -1,0 +1,20 @@
+{
+  "jupyter-ruff:plugin": {
+    "format-on-save": true,
+    "sort-imports": true
+  },
+  "@jupyter-lsp/jupyterlab-lsp:plugin": {
+    "language_servers": {
+      "basedpyright": {
+        "serverSettings": {
+          "basedpyright.analysis.typeCheckingMode": "standard"
+        },
+        "priority": 100
+      }
+    }
+  },
+  "@jupyterlab/apputils-extension:notification": {
+    "fetchNews": "false",
+    "checkForUpdates": false
+  }
+}
