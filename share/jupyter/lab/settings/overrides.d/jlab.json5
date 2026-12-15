@@ -32,7 +32,7 @@
         // devtools, quit) and move the JupyterLab command to Alt. Accel X becomes Alt X unless
         // Alt X is a browser key too (Alt D: address bar; Alt Shift B: Chrome bookmarks bar).
         { "command": "application:toggle-left-area", "keys": ["Accel B"], "selector": "body", "disabled": true },
-        { "command": "application:toggle-left-area", "keys": ["Alt B"], "selector": "body" },
+        { "command": "application:toggle-left-area", "keys": ["Alt /"], "selector": "body" },
         { "command": "codemirror:markdown-toggle-bold", "keys": ["Accel B"], "selector": ".cm-content[data-language='markdown']", "disabled": true },
         { "command": "codemirror:markdown-toggle-bold", "keys": ["Alt B"], "selector": ".cm-content[data-language='markdown']" },
         { "command": "lsp:jump-to-definition", "keys": ["Accel B"], "selector": ".jp-Notebook .jp-CodeCell", "disabled": true },
