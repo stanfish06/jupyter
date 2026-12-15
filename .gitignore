@@ -13,3 +13,5 @@ wheels/
 
 extension/node_modules/
 extension/lib/
+
+/EVIDENCE.md
